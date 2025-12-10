@@ -1,0 +1,123 @@
+from fastapi import FastAPI
+import yfinance as yf
+
+app = FastAPI()
+
+# ----------------------------
+# BUFFETT METRIC CALCULATIONS
+# ----------------------------
+
+def calculate_roe(ticker):
+    try:
+        stock = yf.Ticker(ticker)
+        inc = stock.financials
+        bs = stock.balance_sheet
+        return inc.loc["Net Income"].iloc[0] / bs.loc["Total Stockholder Equity"].iloc[0]
+    except:
+        return None
+
+def calculate_roic(ticker):
+    try:
+        stock = yf.Ticker(ticker)
+        inc = stock.financials
+        bs = stock.balance_sheet
+
+        ebit = inc.loc["Ebit"].iloc[0]
+        invested_capital = bs.loc["Total Assets"].iloc[0] - bs.loc["Total Current Liabilities"].iloc[0]
+
+        return ebit / invested_capital
+    except:
+        return None
+
+def calculate_fcf_yield(ticker):
+    try:
+        stock = yf.Ticker(ticker)
+        cf = stock.cashflow
+
+        fcf = cf.loc["Total Cash From Operating Activities"].iloc[0] - abs(cf.loc["Capital Expenditures"].iloc[0])
+
+        price = stock.history(period="1d")["Close"].iloc[-1]
+        shares = stock.info["sharesOutstanding"]
+        market_cap = price * shares
+
+        return fcf / market_cap
+    except:
+        return None
+
+def calculate_de_ratio(ticker):
+    try:
+        stock = yf.Ticker(ticker)
+        bs = stock.balance_sheet
+        return bs.loc["Long Term Debt"].iloc[0] / bs.loc["Total Stockholder Equity"].iloc[0]
+    except:
+        return None
+
+def calculate_intrinsic_value(ticker):
+    try:
+        stock = yf.Ticker(ticker)
+
+        # Owner Earnings = Net Income + Depreciation – Capex
+        inc = stock.financials
+        cf = stock.cashflow
+
+        net_income = inc.loc["Net Income"].iloc[0]
+        depreciation = cf.loc["Depreciation"].iloc[0]
+        capex = abs(cf.loc["Capital Expenditures"].iloc[0])
+        owner_earnings = net_income + depreciation - capex
+
+        shares = stock.info["sharesOutstanding"]
+
+        # Buffett conservative discount model
+        growth_rate = 0.05   # 5% conservative growth
+        discount_rate = 0.09  # 9% discount rate
+
+        intrinsic_value = owner_earnings * (1 + growth_rate) / (discount_rate - growth_rate)
+
+        intrinsic_per_share = intrinsic_value / shares
+
+        return intrinsic_per_share
+    except:
+        return None
+
+# ----------------------------
+# MAIN ENDPOINT
+# ----------------------------
+
+@app.get("/scan/{ticker}")
+def scan_ticker(ticker: str):
+    
+    roe = calculate_roe(ticker)
+    roic = calculate_roic(ticker)
+    fcf_yield = calculate_fcf_yield(ticker)
+    debt_equity = calculate_de_ratio(ticker)
+    intrinsic_value = calculate_intrinsic_value(ticker)
+
+    # Get current stock price
+    stock = yf.Ticker(ticker)
+    price = stock.history(period="1d")["Close"].iloc[-1]
+
+    # Margin of Safety
+    if intrinsic_value:
+        margin_of_safety = (intrinsic_value - price) / intrinsic_value
+    else:
+        margin_of_safety = None
+
+    # Simple rating logic
+    if intrinsic_value and price < intrinsic_value * 0.7:
+        rating = "BUY"
+    elif intrinsic_value and price < intrinsic_value:
+        rating = "HOLD"
+    else:
+        rating = "AVOID"
+
+    return {
+        "ticker": ticker.upper(),
+        "price": price,
+        "ROE": roe,
+        "ROIC": roic,
+        "FCF_Yield": fcf_yield,
+        "Debt_to_Equity": debt_equity,
+        "Intrinsic_Value": intrinsic_value,
+        "Margin_of_Safety": margin_of_safety,
+        "Rating": rating
+    }
