@@ -278,7 +278,14 @@ def dashboard_home():
         </div>
 
         <div class="card">
-          <h2>3. Build a simple portfolio</h2>
+          <h2>3. Price history</h2>
+          <p>Use the <code>GET /history/{ticker}?period=1y</code> endpoint.</p>
+          <p>Periods: <code>1mo</code>, <code>3mo</code>, <code>6mo</code>, <code>1y</code>, <code>5y</code>, <code>max</code></p>
+          <p>Example: <code>/history/AAPL?period=6mo</code></p>
+        </div>
+
+        <div class="card">
+          <h2>4. Build a simple portfolio</h2>
           <p>Use the <code>POST /portfolio</code> endpoint with JSON:</p>
           <pre>{
   "capital": 10000,
@@ -287,7 +294,7 @@ def dashboard_home():
         </div>
 
         <div class="card">
-          <h2>4. Interactive API docs</h2>
+          <h2>5. Interactive API docs</h2>
           <p>Go to <a href="/docs">/docs</a> to explore and test all endpoints.</p>
         </div>
       </body>
@@ -298,6 +305,29 @@ def dashboard_home():
 @app.get("/scan/{ticker}")
 def scan_ticker(ticker: str):
     return analyze_ticker(ticker)
+
+
+@app.get("/history/{ticker}")
+def price_history(ticker: str, period: str = "1y"):
+    ticker = ticker.upper()
+    stock = yf.Ticker(ticker)
+    hist = stock.history(period=period)
+
+    if hist.empty:
+        return {"ticker": ticker, "period": period, "history": []}
+
+    history = []
+    for idx, row in hist.iterrows():
+        history.append({
+            "date": idx.strftime("%Y-%m-%d"),
+            "close": float(row["Close"])
+        })
+
+    return {
+        "ticker": ticker,
+        "period": period,
+        "history": history
+    }
 
 
 @app.get("/sector/{sector_name}")
