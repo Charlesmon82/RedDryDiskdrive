@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buffett Investment Engine</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <h1>Buffett Investment Engine</h1>
+  
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('scanner', this)">Stock Scanner</button>
+    <button class="tab" onclick="showTab('api', this)">API Reference</button>
+  </div>
+
+  <div id="scanner" class="tab-content active">
+    <div class="card">
+      <h2>Analyze a Stock</h2>
+      <div class="input-group">
+        <input type="text" id="tickerInput" placeholder="Enter ticker (e.g., AAPL)">
+        <button onclick="analyzeStock()" id="analyzeBtn">Analyze</button>
+        <span id="loading">Loading...</span>
+      </div>
+    </div>
+
+    <div id="results" style="display: none;">
+      <div class="card">
+        <h2 id="stockTitle">AAPL Analysis</h2>
+        <div id="ratingContainer"></div>
+        <div class="metrics-grid" id="metricsGrid"></div>
+      </div>
+
+      <div class="chart-container">
+        <h3>Price History (1 Year)</h3>
+        <div id="chartArea">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="api" class="tab-content">
+    <div class="card">
+      <h2>1. Scan a single stock</h2>
+      <p>Use the <code>GET /scan/{ticker}</code> endpoint.</p>
+      <p>Example: <code>/scan/AAPL</code> or <code>/scan/MSFT</code></p>
+    </div>
+    <div class="card">
+      <h2>2. Screen a sector</h2>
+      <p>Use the <code>GET /sector/{sector_name}</code> endpoint.</p>
+      <p>Available sectors: <code>tech</code>, <code>energy</code>, <code>finance</code>, <code>consumer</code></p>
+      <p>Example: <code>/sector/tech</code></p>
+    </div>
+    <div class="card">
+      <h2>3. Price history</h2>
+      <p>Use the <code>GET /history/{ticker}?period=1y</code> endpoint.</p>
+      <p>Periods: <code>1mo</code>, <code>3mo</code>, <code>6mo</code>, <code>1y</code>, <code>5y</code>, <code>max</code></p>
+      <p>Example: <code>/history/AAPL?period=6mo</code></p>
+    </div>
+    <div class="card">
+      <h2>4. Build a portfolio</h2>
+      <p>Use the <code>POST /portfolio</code> endpoint with JSON body:</p>
+      <pre>{
+  "capital": 10000,
+  "tickers": ["AAPL", "MSFT", "NVDA"]
+}</pre>
+    </div>
+    <div class="card">
+      <h2>5. Interactive API docs</h2>
+      <p>Go to <a href="/docs">/docs</a> to explore and test all endpoints.</p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
