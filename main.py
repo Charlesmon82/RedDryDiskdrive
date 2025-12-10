@@ -7,7 +7,7 @@ app = FastAPI()
 def home():
     return {
         "message": "Investment Scanner API",
-        "usage": "GET /scan/{ticker} - Returns ROE, ROIC, FCF Yield, and Debt-to-Equity for a stock",
+        "usage": "GET /scan/{ticker} - Returns Buffett-style analysis for a stock",
         "example": "/scan/AAPL"
     }
 
@@ -61,12 +61,65 @@ def calculate_de_ratio(ticker):
     except:
         return None
 
+def calculate_intrinsic_value(ticker):
+    try:
+        stock = yf.Ticker(ticker)
+        inc = stock.financials
+        cf = stock.cashflow
+
+        net_income = inc.loc["Net Income"].iloc[0]
+        depreciation = cf.loc["Depreciation And Amortization"].iloc[0]
+        capex = abs(cf.loc["Capital Expenditure"].iloc[0])
+        owner_earnings = net_income + depreciation - capex
+
+        shares = stock.info.get("sharesOutstanding", 0)
+        if shares == 0:
+            return None
+
+        growth_rate = 0.05
+        discount_rate = 0.09
+
+        intrinsic_value = owner_earnings * (1 + growth_rate) / (discount_rate - growth_rate)
+        intrinsic_per_share = intrinsic_value / shares
+
+        return float(intrinsic_per_share)
+    except:
+        return None
+
 @app.get("/scan/{ticker}")
 def scan_ticker(ticker: str):
+    roe = calculate_roe(ticker)
+    roic = calculate_roic(ticker)
+    fcf_yield = calculate_fcf_yield(ticker)
+    debt_equity = calculate_de_ratio(ticker)
+    intrinsic_value = calculate_intrinsic_value(ticker)
+
+    stock = yf.Ticker(ticker)
+    try:
+        price = float(stock.history(period="1d")["Close"].iloc[-1])
+    except:
+        price = None
+
+    if intrinsic_value and price:
+        margin_of_safety = float((intrinsic_value - price) / intrinsic_value)
+    else:
+        margin_of_safety = None
+
+    if intrinsic_value and price and price < intrinsic_value * 0.7:
+        rating = "BUY"
+    elif intrinsic_value and price and price < intrinsic_value:
+        rating = "HOLD"
+    else:
+        rating = "AVOID"
+
     return {
         "ticker": ticker.upper(),
-        "ROE": calculate_roe(ticker),
-        "ROIC": calculate_roic(ticker),
-        "FCF_Yield": calculate_fcf_yield(ticker),
-        "Debt_to_Equity": calculate_de_ratio(ticker)
+        "price": price,
+        "ROE": roe,
+        "ROIC": roic,
+        "FCF_Yield": fcf_yield,
+        "Debt_to_Equity": debt_equity,
+        "Intrinsic_Value": intrinsic_value,
+        "Margin_of_Safety": margin_of_safety,
+        "Rating": rating
     }
