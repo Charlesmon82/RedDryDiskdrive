@@ -16,7 +16,9 @@ def calculate_roe(ticker):
         stock = yf.Ticker(ticker)
         inc = stock.financials
         bs = stock.balance_sheet
-        return inc.loc["Net Income"].iloc[0] / bs.loc["Total Stockholder Equity"].iloc[0]
+        net_income = inc.loc["Net Income"].iloc[0]
+        equity = bs.loc["Stockholders Equity"].iloc[0]
+        return float(net_income / equity)
     except:
         return None
 
@@ -25,9 +27,11 @@ def calculate_roic(ticker):
         stock = yf.Ticker(ticker)
         inc = stock.financials
         bs = stock.balance_sheet
-        ebit = inc.loc["Ebit"].iloc[0]
-        invested_capital = bs.loc["Total Assets"].iloc[0] - bs.loc["Total Current Liabilities"].iloc[0]
-        return ebit / invested_capital
+        ebit = inc.loc["EBIT"].iloc[0]
+        total_assets = bs.loc["Total Assets"].iloc[0]
+        current_liabilities = bs.loc["Current Liabilities"].iloc[0]
+        invested_capital = total_assets - current_liabilities
+        return float(ebit / invested_capital)
     except:
         return None
 
@@ -35,11 +39,15 @@ def calculate_fcf_yield(ticker):
     try:
         stock = yf.Ticker(ticker)
         cf = stock.cashflow
-        fcf = cf.loc["Total Cash From Operating Activities"].iloc[0] - abs(cf.loc["Capital Expenditures"].iloc[0])
+        operating_cf = cf.loc["Operating Cash Flow"].iloc[0]
+        capex = cf.loc["Capital Expenditure"].iloc[0]
+        fcf = operating_cf + capex
         price = stock.history(period="1d")["Close"].iloc[-1]
-        shares = stock.info["sharesOutstanding"]
+        shares = stock.info.get("sharesOutstanding", 0)
+        if shares == 0:
+            return None
         market_cap = price * shares
-        return fcf / market_cap
+        return float(fcf / market_cap)
     except:
         return None
 
@@ -47,7 +55,9 @@ def calculate_de_ratio(ticker):
     try:
         stock = yf.Ticker(ticker)
         bs = stock.balance_sheet
-        return bs.loc["Long Term Debt"].iloc[0] / bs.loc["Total Stockholder Equity"].iloc[0]
+        long_term_debt = bs.loc["Long Term Debt"].iloc[0]
+        equity = bs.loc["Stockholders Equity"].iloc[0]
+        return float(long_term_debt / equity)
     except:
         return None
 
