@@ -123,12 +123,13 @@ async function scanSector() {
     const data = await res.json();
 
     const sectorNames = {
+      'all': 'All Sectors',
       'tech': 'Technology',
       'energy': 'Energy',
       'finance': 'Finance',
       'consumer': 'Consumer'
     };
-    document.getElementById('sectorTitle').textContent = sectorNames[sector] + ' Sector Results';
+    document.getElementById('sectorTitle').textContent = (sectorNames[sector] || sector) + ' Results';
 
     const results = data.all_results || [];
     const tbody = document.getElementById('sectorTableBody');
