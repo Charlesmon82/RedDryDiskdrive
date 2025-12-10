@@ -1,0 +1,211 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 40px;
+  background: #0b1120;
+  color: #e5e7eb;
+}
+
+h1 {
+  color: #38bdf8;
+  margin-bottom: 30px;
+}
+
+h2 {
+  color: #e5e7eb;
+  margin-top: 0;
+}
+
+h3 {
+  color: #e5e7eb;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  padding: 12px 24px;
+  background: #1f2937;
+  border: none;
+  color: #e5e7eb;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.tab:hover {
+  background: #374151;
+}
+
+.tab.active {
+  background: #22c55e;
+  color: #000;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.card {
+  background: #020617;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  border: 1px solid #1f2937;
+}
+
+input[type="text"] {
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #374151;
+  background: #111827;
+  color: #e5e7eb;
+  width: 200px;
+}
+
+input[type="text"]::placeholder {
+  color: #6b7280;
+}
+
+button {
+  padding: 12px 24px;
+  font-size: 16px;
+  background: #22c55e;
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+button:hover {
+  background: #16a34a;
+}
+
+button:disabled {
+  background: #374151;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.metric {
+  background: #111827;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.metric-label {
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+.metric-value {
+  color: #22c55e;
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.metric-value.negative {
+  color: #ef4444;
+}
+
+.metric-value.neutral {
+  color: #eab308;
+}
+
+.rating {
+  font-size: 28px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  display: inline-block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+.rating.BUY {
+  background: #22c55e;
+  color: #000;
+}
+
+.rating.HOLD {
+  background: #eab308;
+  color: #000;
+}
+
+.rating.AVOID {
+  background: #ef4444;
+  color: #fff;
+}
+
+.rating.DATA_INCOMPLETE {
+  background: #6b7280;
+  color: #fff;
+}
+
+.chart-container {
+  margin-top: 30px;
+  background: #020617;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #1f2937;
+}
+
+.no-data {
+  color: #9ca3af;
+  text-align: center;
+  padding: 40px;
+}
+
+a {
+  color: #22c55e;
+}
+
+code {
+  background: #111827;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+pre {
+  background: #111827;
+  padding: 15px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+#loading {
+  display: none;
+  color: #38bdf8;
+  margin-left: 10px;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.input-group button {
+  margin-left: 0;
+}
