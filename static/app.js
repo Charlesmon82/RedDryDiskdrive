@@ -106,6 +106,78 @@ async function analyzeStock() {
   }
 }
 
+async function scanSector() {
+  const sector = document.getElementById('sectorSelect').value;
+  if (!sector) {
+    alert('Please select a sector');
+    return;
+  }
+
+  const btn = document.getElementById('sectorBtn');
+  const loading = document.getElementById('sectorLoading');
+  btn.disabled = true;
+  loading.style.display = 'inline';
+
+  try {
+    const res = await fetch('/sector/' + sector);
+    const data = await res.json();
+
+    const sectorNames = {
+      'tech': 'Technology',
+      'energy': 'Energy',
+      'finance': 'Finance',
+      'consumer': 'Consumer'
+    };
+    document.getElementById('sectorTitle').textContent = sectorNames[sector] + ' Sector Results';
+
+    const results = data.all_results || [];
+    const tbody = document.getElementById('sectorTableBody');
+    tbody.innerHTML = '';
+
+    results.forEach(stock => {
+      const row = document.createElement('tr');
+      row.onclick = () => loadTickerInScanner(stock.ticker);
+
+      const formatPercent = (val) => val != null ? (val * 100).toFixed(1) + '%' : 'N/A';
+      const formatPrice = (val) => val != null ? '$' + val.toFixed(2) : 'N/A';
+      const formatRatio = (val) => val != null ? val.toFixed(2) : 'N/A';
+
+      const marginClass = stock.Margin_of_Safety > 0 ? 'positive-value' : 'negative-value';
+      const ratingClass = stock.Rating || 'DATA_INCOMPLETE';
+
+      row.innerHTML = `
+        <td><strong>${stock.ticker}</strong></td>
+        <td>${formatPrice(stock.price)}</td>
+        <td>${formatPercent(stock.ROE)}</td>
+        <td>${formatPercent(stock.ROIC)}</td>
+        <td>${formatPercent(stock.FCF_Yield)}</td>
+        <td>${formatRatio(stock.Debt_to_Equity)}</td>
+        <td>${formatPrice(stock.Intrinsic_Value)}</td>
+        <td class="${marginClass}">${formatPercent(stock.Margin_of_Safety)}</td>
+        <td><span class="rating-cell ${ratingClass}">${ratingClass}</span></td>
+      `;
+      tbody.appendChild(row);
+    });
+
+    document.getElementById('sectorResults').style.display = 'block';
+
+  } catch (error) {
+    alert('Error scanning sector: ' + error.message);
+  } finally {
+    btn.disabled = false;
+    loading.style.display = 'none';
+  }
+}
+
+function loadTickerInScanner(ticker) {
+  document.getElementById('tickerInput').value = ticker;
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('scanner').classList.add('active');
+  document.querySelector('.tab').classList.add('active');
+  analyzeStock();
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   const tickerInput = document.getElementById('tickerInput');
   if (tickerInput) {

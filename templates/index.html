@@ -12,6 +12,7 @@
   
   <div class="tabs">
     <button class="tab active" onclick="showTab('scanner', this)">Stock Scanner</button>
+    <button class="tab" onclick="showTab('sector', this)">Sector Screener</button>
     <button class="tab" onclick="showTab('api', this)">API Reference</button>
   </div>
 
@@ -36,6 +37,49 @@
         <h3>Price History (1 Year)</h3>
         <div id="chartArea">
           <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sector" class="tab-content">
+    <div class="card">
+      <h2>Sector Screener</h2>
+      <div class="input-group">
+        <select id="sectorSelect">
+          <option value="">Select a sector...</option>
+          <option value="tech">Technology</option>
+          <option value="energy">Energy</option>
+          <option value="finance">Finance</option>
+          <option value="consumer">Consumer</option>
+        </select>
+        <button onclick="scanSector()" id="sectorBtn">Scan Sector</button>
+        <span id="sectorLoading">Loading...</span>
+      </div>
+    </div>
+
+    <div id="sectorResults" style="display: none;">
+      <div class="card">
+        <h2 id="sectorTitle">Sector Results</h2>
+        <p class="sector-hint">Click any row to analyze that stock in detail</p>
+        <div class="table-container">
+          <table id="sectorTable">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Price</th>
+                <th>ROE</th>
+                <th>ROIC</th>
+                <th>FCF Yield</th>
+                <th>Debt/Equity</th>
+                <th>Intrinsic Value</th>
+                <th>Margin of Safety</th>
+                <th>Rating</th>
+              </tr>
+            </thead>
+            <tbody id="sectorTableBody">
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
