@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import yfinance as yf
 from typing import List, Optional
+import math
 
 app = FastAPI(
     title="Buffett Investment Engine",
@@ -272,9 +273,12 @@ def price_history(ticker: str, period: str = "1y"):
 
     history = []
     for idx, row in hist.iterrows():
+        close_val = row["Close"]
+        if math.isnan(close_val) or math.isinf(close_val):
+            continue
         history.append({
             "date": idx.strftime("%Y-%m-%d"),
-            "close": float(row["Close"])
+            "close": float(close_val)
         })
 
     return {
