@@ -291,14 +291,21 @@ def price_history(ticker: str, period: str = "1y"):
 @app.get("/sector/{sector_name}")
 def scan_sector(sector_name: str):
     key = sector_name.lower()
-    if key not in SECTOR_TICKERS:
+    
+    if key == "all":
+        all_tickers = []
+        for sector_tickers in SECTOR_TICKERS.values():
+            all_tickers.extend(sector_tickers)
+        tickers = list(set(all_tickers))
+    elif key not in SECTOR_TICKERS:
         return {
             "sector": sector_name,
-            "available_sectors": list(SECTOR_TICKERS.keys()),
+            "available_sectors": list(SECTOR_TICKERS.keys()) + ["all"],
             "error": "Unknown sector. Use one of the available_sectors."
         }
-
-    tickers = SECTOR_TICKERS[key]
+    else:
+        tickers = SECTOR_TICKERS[key]
+    
     results = [analyze_ticker(t) for t in tickers]
 
     results_sorted = sorted(
