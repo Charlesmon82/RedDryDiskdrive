@@ -3,6 +3,14 @@ import yfinance as yf
 
 app = FastAPI()
 
+@app.get("/")
+def home():
+    return {
+        "message": "Investment Scanner API",
+        "usage": "GET /scan/{ticker} - Returns ROE, ROIC, FCF Yield, and Debt-to-Equity for a stock",
+        "example": "/scan/AAPL"
+    }
+
 def calculate_roe(ticker):
     try:
         stock = yf.Ticker(ticker)
